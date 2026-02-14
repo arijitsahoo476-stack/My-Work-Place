@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Text To Speech</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1f1f1f, #2c3e50);
+    color: white;
+    text-align: center;
+    padding: 40px;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: #222;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+textarea {
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    resize: none;
+}
+
+select, input[type="range"] {
+    width: 100%;
+    margin: 10px 0;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #00c3ff;
+    color: black;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button:hover {
+    background: #00a2d4;
+}
+
+.label {
+    text-align: left;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔊 AI Text To Speech</h1>
+
+    <textarea id="text" placeholder="Type your text here..."></textarea>
+
+    <div class="label">Select Voice:</div>
+    <select id="voiceSelect"></select>
+
+    <div class="label">Speed:</div>
+    <input type="range" id="rate" min="0.5" max="2" value="1" step="0.1">
+
+    <div class="label">Pitch:</div>
+    <input type="range" id="pitch" min="0" max="2" value="1" step="0.1">
+
+    <br>
+
+    <button onclick="speak()">▶ Speak</button>
+    <button onclick="stop()">⏹ Stop</button>
+</div>
+
+<script>
+
+let voices = [];
+const voiceSelect = document.getElementById("voiceSelect");
+
+function loadVoices() {
+    voices = speechSynthesis.getVoices();
+    voiceSelect.innerHTML = "";
+
+    voices.forEach((voice, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = voice.name + " (" + voice.lang + ")";
+        voiceSelect.appendChild(option);
+    });
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak() {
+    const text = document.getElementById("text").value;
+    const rate = document.getElementById("rate").value;
+    const pitch = document.getElementById("pitch").value;
+
+    if (!text) {
+        alert("Please enter some text.");
+        return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voices[voiceSelect.value];
+    utterance.rate = rate;
+    utterance.pitch = pitch;
+
+    speechSynthesis.speak(utterance);
+}
+
+function stop() {
+    speechSynthesis.cancel();
+}
+
+</script>
+
+</body>
+</html>
